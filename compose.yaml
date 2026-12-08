@@ -2,7 +2,7 @@ services:
   web:
     build: .
     ports:
-      - "8080:5000"
+      - "4368:5000"
     environment:
       REDIS_HOST: redis
       GREETING: "Witaj w Docker Compose!"
