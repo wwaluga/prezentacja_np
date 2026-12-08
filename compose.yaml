@@ -5,7 +5,7 @@ services:
       - "4368:5000"
     environment:
       REDIS_HOST: redis
-      GREETING: "Witaj w Docker Compose!"
+      GREETING: "Witaj!"
     depends_on:
       - redis
 

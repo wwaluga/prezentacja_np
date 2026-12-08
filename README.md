@@ -2,7 +2,7 @@
 
 Prosty stack złożony z kontenerów komunikujących się w jednej sieci wewnętrznej Dockera:
 - **`web`** — aplikacja webowa w Pythonie (Flask) wystawiona na porcie `4368`.
-- **`redis`** — baza klucz–wartość w pamięci RAM przechowująca licznik odwiedzin.
+- **`redis`** — baza klucz–wartość w pamięci RAM przechowująca licznik odwiedzin (klucz `hits`).
 
 ## 1. Uruchomienie
 
@@ -21,25 +21,43 @@ Otwórz w przeglądarce: http://localhost:4368 i odśwież stronę kilka razy.
 
 ## 2. Ćwiczenie
 
-1. **Zmiana konfiguracji przez zmienną środowiskową:**
-   W pliku `compose.yaml` zmień wartość `GREETING` w sekcji `environment` serwisu `web` (bez edytowania pliku `app.py`), a następnie uruchom ponownie:
+### Zadanie 1: Zmiana konfiguracji przez zmienną środowiskową
 
-   ```bash
-   docker compose up -d
-   ```
+W pliku `compose.yaml` zmień wartość `GREETING` w sekcji `environment` serwisu `web` (**bez** edytowania `app.py`), a następnie przeładuj stack:
 
-   Odśwież stronę w przeglądarce i sprawdź efekt.
+```bash
+docker compose up -d
+```
 
-2. **Dodanie trzeciego serwisu (`whoami`):**
-   Dopisz do `compose.yaml` nowy serwis o nazwie `whoami` korzystający z obrazu `traefik/whoami`:
+Odśwież stronę http://localhost:4368 i sprawdź efekt.
 
-   ```yaml
-   whoami:
-     image: traefik/whoami
-   ```
+### Zadanie 2: Dodanie trzeciego serwisu (`redis-gui`)
 
-   Podnieś stack (`docker compose up -d`) i odśwież stronę http://localhost:4368 — na stronie pojawi się identyfikator (hostname) nowego kontenera pobrany po wewnętrznej sieci Dockera.
+Dopisz do `compose.yaml` serwis `redis-gui`:
 
-3. **Bonus (trwałość stanu i skalowanie):**
-   - Zrestartuj wyłącznie kontener aplikacji (`docker compose restart web`) i sprawdź w przeglądarce, czy licznik odwiedzin w Redisie przetrwał restart.
-   - Uruchom 3 instancje serwisu `whoami` (`docker compose up -d --scale whoami=3`) i odśwież stronę kilka razy, obserwując zmianę ID kontenera (wbudowany load balancing DNS Dockera).
+```yaml
+  redis-gui:
+    image: rediscommander/redis-commander:latest
+    ports:
+      - "8081:8081"
+    environment:
+      REDIS_HOSTS: local:redis:6379
+    depends_on:
+      - redis
+```
+
+Uruchom stack (`docker compose up -d`), a następnie:
+
+1. Wejdź na http://localhost:8081.
+2. Znajdź klucz `hits` i zmień jego wartość w GUI (np. na `1000`).
+3. Odśwież główną aplikację http://localhost:4368 — licznik powinien kontynuować od nowej wartości.
+
+### Zadanie 3 (Bonus): Trwałość stanu
+
+Zrestartuj wyłącznie kontener aplikacji:
+
+```bash
+docker compose restart web
+```
+
+Odśwież http://localhost:4368 i sprawdź, czy licznik odwiedzin zapisany w Redisie przetrwał restart.
